@@ -1,6 +1,6 @@
-# Unity 6.3 LTS — Deprecated APIs
+# Unity 6.4 — Deprecated APIs
 
-**Last verified:** 2026-02-13
+**Last verified:** 2026-05-20 (upgraded from 6.3 LTS docs, 2026-02-13)
 
 Quick lookup table for deprecated APIs and their replacements.
 Format: **Don't use X** → **Use Y instead**
@@ -151,6 +151,57 @@ rootVisualElement.Q<Label>("score-label").text = "Score: 100";
 
 ---
 
+## Object Find (6.0+)
+
+| Deprecated | Replacement | Notes |
+|------------|-------------|-------|
+| `Object.FindObjectsOfType<T>()` | `Object.FindObjectsByType<T>(FindObjectsSortMode.None)` | Add sort mode param |
+| `Object.FindObjectOfType<T>()` | `Object.FindFirstObjectByType<T>()` | Explicit intent |
+| `Object.FindObjectOfType<T>()` | `Object.FindAnyObjectByType<T>()` | Faster, no order guarantee |
+
+## UI Toolkit (6.0+)
+
+| Deprecated | Replacement | Notes |
+|------------|-------------|-------|
+| `ExecuteDefaultAction(EventBase)` | `HandleEventBubbleUp(EventBase)` | Event phase rename |
+| `ExecuteDefaultActionAtTarget(EventBase)` | `HandleEventTrickleDown(EventBase)` | Event phase rename |
+| `evt.PreventDefault()` | `evt.StopPropagation()` | |
+| `VisualElement.transform` (set) | `element.style.translate/rotate/scale` | 6.2+ |
+| `VisualElement.transform` (get) | `element.resolvedStyle.translate/rotate/scale` | 6.2+ |
+
+## Rendering (6.0+)
+
+| Deprecated | Replacement | Notes |
+|------------|-------------|-------|
+| `GraphicsFormat.DepthAuto` | Explicit depth format | Compile error in 6.0+ |
+| `GraphicsFormat.ShadowAuto` | Explicit shadow format | Compile error in 6.0+ |
+| `GraphicsFormat.VideoAuto` | Explicit video format | Compile error in 6.0+ |
+| `_FORWARD_PLUS` shader keyword | `_CLUSTER_LIGHT_LOOP` | 6.1+ — custom shaders only |
+| `SetupRenderPasses()` (URP) | `AddRenderPasses()` + `RecordRenderGraph()` | 6.2+ |
+
+## Physics (6.1+)
+
+| Deprecated | Replacement | Notes |
+|------------|-------------|-------|
+| `Rigidbody.SetDensity(float)` | `Rigidbody.mass` | Was mass multiplier, not per-collider |
+
+## ECS/DOTS (6.4+)
+
+| Deprecated | Replacement | Notes |
+|------------|-------------|-------|
+| `InstanceID` (ECS contexts) | `EntityId` | New type introduced in 6.4 |
+
+## Textures (6.4+)
+
+| Deprecated | Replacement | Notes |
+|------------|-------------|-------|
+| PVRTC compression | ASTC (recommended) or ETC2 | Fully removed in 6.4 |
+
+---
+
 **Sources:**
-- https://docs.unity3d.com/6000.0/Documentation/Manual/deprecated-features.html
+- https://docs.unity3d.com/6000.1/Documentation/Manual/UpgradeGuideUnity6.html
+- https://docs.unity3d.com/6000.1/Documentation/Manual/UpgradeGuideUnity61.html
+- https://docs.unity3d.com/6000.2/Documentation/Manual/UpgradeGuideUnity62.html
+- https://docs.unity3d.com/6000.4/Documentation/Manual/WhatsNewUnity64.html
 - https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/Migration.html

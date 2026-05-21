@@ -1,6 +1,6 @@
-# Unity 6.3 LTS — Breaking Changes
+# Unity 6.4 — Breaking Changes
 
-**Last verified:** 2026-02-13
+**Last verified:** 2026-05-20 (upgraded from 6.3 LTS docs, 2026-02-13)
 
 This document tracks breaking API changes and behavioral differences between Unity 2022 LTS
 (likely in model training) and Unity 6.3 LTS (current version). Organized by risk level.
@@ -149,6 +149,131 @@ When upgrading from 2022 LTS to Unity 6.3 LTS:
 
 ---
 
+---
+
+## Version-Specific Changes (6.0 → 6.4, fetched from official upgrade guides)
+
+### Unity 6.0 — Object Find API Renamed
+
+```csharp
+// ❌ OLD — compile warning in 6.0+
+Object.FindObjectsOfType<Enemy>()
+Object.FindObjectOfType<Player>()
+
+// ✅ NEW — required parameter
+Object.FindObjectsByType<Enemy>(FindObjectsSortMode.None)
+Object.FindFirstObjectByType<Player>()
+Object.FindAnyObjectByType<Player>()  // faster, no order guarantee
+```
+
+### Unity 6.0 — GraphicsFormat Enums Removed (compile error)
+
+```csharp
+// ❌ These produce compile errors in 6.0+
+GraphicsFormat.DepthAuto
+GraphicsFormat.ShadowAuto
+GraphicsFormat.VideoAuto
+// ✅ Use explicit depth/shadow formats instead
+```
+
+### Unity 6.0 — UI Toolkit Event API
+
+```csharp
+// ❌ OLD
+protected override void ExecuteDefaultAction(EventBase evt) { }
+protected override void ExecuteDefaultActionAtTarget(EventBase evt) { }
+evt.PreventDefault();
+
+// ✅ NEW
+protected override void HandleEventTrickleDown(EventBase evt) { }
+protected override void HandleEventBubbleUp(EventBase evt) { }
+evt.StopPropagation();
+```
+
+### Unity 6.0 — Light Probe Brightness Change (visual, not compile)
+
+Light probes are now rendered at 100% brightness (was 94%). Objects using light
+probes will appear slightly brighter after upgrading. Adjust lighting if needed.
+
+### Unity 6.0 — Enlighten Baked GI Removed
+
+Enlighten is fully removed. Unity automatically substitutes Progressive Lightmapper.
+`Lightmapping.Bake()` / `Lightmapping.BakeAsync()` replace the removed "Auto Generate" toggle.
+
+### Unity 6.1 — Shader Keyword Renamed
+
+```hlsl
+// ❌ OLD — custom shaders using this will silently not apply forward+ lighting
+#if defined(_FORWARD_PLUS)
+
+// ✅ NEW
+#if defined(_CLUSTER_LIGHT_LOOP)
+```
+
+### Unity 6.1 — Windows Graphics API Default Changed
+
+Windows projects now default to **DirectX 12** (not DirectX 11).
+If your project has custom DX11-specific code, test on DX12.
+Legacy projects retain their previous explicit API selection.
+
+### Unity 6.2 — URP AfterRendering Injection Point
+
+```csharp
+// ❌ AfterRendering now fires AFTER the final blit (changed behavior)
+// If your pass relied on running before FXAA/upscalers:
+
+// ✅ Use AfterRenderingPostProcessing instead to preserve old behavior
+renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing;
+```
+
+### Unity 6.2 — URP SetupRenderPasses Deprecated
+
+```csharp
+// ❌ DEPRECATED — will be removed in a future version
+public override void SetupRenderPasses(ScriptableRenderer renderer, in RenderingData data) { }
+
+// ✅ NEW — use render graph in AddRenderPasses
+public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData data) {
+    renderer.EnqueuePass(renderPass);
+}
+public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData) {
+    // render graph API
+}
+```
+
+### Unity 6.2 — VisualElement.transform Deprecated
+
+```csharp
+// ❌ DEPRECATED
+element.transform.position = new Vector2(100, 0);
+element.transform.rotation = Quaternion.Euler(0, 0, 45);
+element.transform.scale = new Vector3(2, 2, 1);
+
+// ✅ NEW
+element.style.translate = new StyleTranslate(new Translate(100, 0));
+element.style.rotate = new StyleRotate(new Rotate(45));
+element.style.scale = new StyleScale(new Scale(new Vector2(2, 2)));
+
+// Read values back via resolvedStyle
+var pos = element.resolvedStyle.translate;
+```
+
+### Unity 6.4 — URP Compatibility Mode FULLY REMOVED
+
+The `URP_COMPATIBILITY_MODE` scripting symbol no longer exists.
+Any Scriptable Renderer Feature using the old compatibility path WILL BREAK.
+All custom render passes must use the Render Graph API (see `RecordRenderGraph`).
+
+### Unity 6.4 — PVRTC Texture Format Removed
+
+PowerVR compression can no longer be targeted during texture import.
+Replace all PVRTC-compressed textures with **ASTC** (recommended) or **ETC2**.
+
+---
+
 **Sources:**
-- https://docs.unity3d.com/6000.0/Documentation/Manual/upgrade-guides.html
+- https://docs.unity3d.com/6000.1/Documentation/Manual/UpgradeGuideUnity6.html
+- https://docs.unity3d.com/6000.1/Documentation/Manual/UpgradeGuideUnity61.html
+- https://docs.unity3d.com/6000.2/Documentation/Manual/UpgradeGuideUnity62.html
+- https://docs.unity3d.com/6000.4/Documentation/Manual/WhatsNewUnity64.html
 - https://docs.unity3d.com/Packages/com.unity.entities@1.3/manual/upgrade-guide.html
